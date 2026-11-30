@@ -1,3 +1,25 @@
+> **Форк [barsickot](https://github.com/barsickot/zeppos-russian-keyboard)** оригинала
+> [ARTEMIY-FCC/zeppos-russian-keyboard](https://github.com/ARTEMIY-FCC/zeppos-russian-keyboard). Ниже — что
+> изменено; дальше — README автора без правок.
+
+## Форк: что изменено
+
+- **Кнопка голосового ввода Zepp** — слева вверху, напротив «удалить». Обычный микрофон — Zepp сообщает, что
+  голосовой ввод есть (`keyboard.checkVoiceInputAvailable()`), перечёркнутый — нет (зависит от региона аккаунта Zepp
+  и модели). Нажатие — `keyboard.switchInputType(inputType.VOICE)` или надпись «недоступен»; долгое нажатие —
+  попробовать включить всё равно (для проверки). Код — `data-widget/index.page.js`, метки `[barsickot]`.
+- Значки `mic.png`, `mic_off.png` (64×64) — из [Tabler Icons](https://tabler.io/icons) (MIT), см.
+  `THIRD_PARTY_NOTICES.md`.
+- Сборка и установка — `scripts/install.sh` через Developer Bridge, без QR: в Zepp «Режим разработчика» → «+» →
+  Bridge, экран не закрывать. Собранный автором `.zab` убран, `dist/` — в `.gitignore`.
+- Включить на часах: Настройки → Предпочтения → Клавиатура → «Русская Клавиатура»; в поле ввода — глобус
+  (долгое нажатие — выбор клавиатуры). Ответ на уведомление не появляется в режиме «Не беспокоить».
+- Ограничение Zepp: клавиатуре нельзя BLE и связь с телефоном, поэтому своё распознавание речи (сервер) из неё не
+  вызвать — только голосовой ввод самой Zepp.
+- Лицензии у оригинала нет; форк — для себя (автор выложил исходники для доработки).
+
+---
+
 ![icon](https://github.com/ARTEMIY-FCC/zeppos-russian-keyboard/blob/main/assets/default.r/icon.png?raw=true)
 # Русская клавиатура для Zepp OS (API 4.2)
 ![screens](https://github.com/ARTEMIY-FCC/zeppos-russian-keyboard/blob/main/screenshots/s.png?raw=true)

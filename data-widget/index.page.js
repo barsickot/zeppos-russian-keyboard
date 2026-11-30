@@ -10,8 +10,10 @@ import {
   text_style,
   event,
   keyboard,
+  inputType,
   setAlpha,
 } from "@zos/ui";
+import { showToast } from "@zos/interaction";
 
 function createKeyboard() {
   return createWidget(widget.VIRTUAL_CONTAINER, styles.container);
@@ -159,6 +161,58 @@ DataWidget({
       }
     });
     vc1.layoutChildren = [];
+    // [barsickot] Кнопка голосового ввода Zepp (слева, напротив «удалить»): перечёркнута, если Zepp его не даёт
+    if (this.state.voiceOk === undefined) {
+      this.state.voiceOk = this.voiceAvailable(); // один раз: панель перерисовывается на каждое нажатие
+    }
+    const voiceOk = this.state.voiceOk;
+    const micContainer = createWidget2(
+      widget.VIRTUAL_CONTAINER,
+      {
+        layout: {
+          display: "flex",
+          justify_content: "center",
+          align_items: "center",
+          width: "64",
+          height: "100%",
+          margin_left: "26",
+          margin_right: "10",
+        },
+      },
+      vc1
+    );
+    const micBtn = createWidget2(
+      widget.BUTTON,
+      {
+        layout: {
+          width: "64",
+          height: "64",
+          tags: "ignore-layout",
+        },
+        click_func: () => {
+          this.startVoice(false);
+        },
+        longpress_func: () => {
+          this.startVoice(true);
+        },
+      },
+      micContainer
+    );
+    if (micBtn && micBtn.setAlpha) {
+      micBtn.setAlpha(0);
+    }
+    createWidget2(
+      widget.IMG,
+      {
+        src: voiceOk ? "image/mic.png" : "image/mic_off.png",
+        enable: false,
+        layout: {
+          width: "64",
+          height: "64",
+        },
+      },
+      micContainer
+    );
     // Центрируем контейнер для подсказки из словарика
     const centerContainer = createWidget2(
       widget.VIRTUAL_CONTAINER,
@@ -569,6 +623,46 @@ DataWidget({
   },
   toggleSelect() {
     this.safeSendFnKey('SELECT');
+  },
+  // [barsickot] Голосовой ввод Zepp: есть ли он (зависит от региона аккаунта и модели)
+  voiceAvailable() {
+    const k = this.getKeyboard();
+    try {
+      const ok = !!(k && typeof k.checkVoiceInputAvailable === "function" && k.checkVoiceInputAvailable());
+      console.log("[voice] checkVoiceInputAvailable:", ok);
+      return ok;
+    } catch (e) {
+      console.log("[voice] checkVoiceInputAvailable error:", e);
+      return false;
+    }
+  },
+  // Нажатие — голосовой ввод, если Zepp его даёт, иначе подсказка; долгое нажатие — попробовать всё равно (проверка)
+  startVoice(force) {
+    const k = this.getKeyboard();
+    const voiceType = inputType && inputType.VOICE;
+    if (!force && !this.voiceAvailable()) {
+      this.toast("Голосовой ввод Zepp недоступен");
+      return;
+    }
+    if (!k || typeof k.switchInputType !== "function" || voiceType === undefined) {
+      console.log("[voice] switchInputType/inputType.VOICE нет");
+      this.toast("Нет API голосового ввода");
+      return;
+    }
+    try {
+      console.log("[voice] switchInputType(VOICE), force:", force);
+      k.switchInputType(voiceType);
+    } catch (e) {
+      console.log("[voice] switchInputType error:", e);
+      this.toast("Ошибка голосового ввода");
+    }
+  },
+  toast(text) {
+    try {
+      showToast({ content: text });
+    } catch (e) {
+      console.log("[voice] toast:", text, e);
+    }
   },
   toggle() {
     this.safeSendFnKey('SWITCH');
